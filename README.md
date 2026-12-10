@@ -1,101 +1,34 @@
-<p align="center">
-  <img src="plugins/ll-xiumi-importer/icon128.png" width="80" alt="ll">
-</p>
+# ll帮你喂给xiumi
 
-<h1 align="center">ll帮你喂给xiumi</h1>
+在秀米选一套喜欢的模板，把模板、稿件和排版习惯交给 AI。成稿导入秀米后，可以继续移动组件、改字、换图和调整尺寸。
 
-<p align="center">给 AI 一篇 Word，让它按你的品牌排版，再把图文一起导入秀米。</p>
+[安装与使用](docs/getting-started.md) · [下载发布版](https://github.com/zongmoseu/ll-xiumi/releases/latest) · [反馈问题](https://github.com/zongmoseu/ll-xiumi/issues)
 
-<p align="center">
-  <a href="https://github.com/zongmoseu/ll-xiumi/releases/latest">下载完整工作流</a> ·
-  <a href="docs/getting-started.md">安装与使用</a> ·
-  <a href="https://github.com/zongmoseu/ll-xiumi/issues">反馈问题</a>
-</p>
+## 从模板到成稿
 
-## 从稿件到秀米
+1. **选模板并导出。** 在秀米将要复用的标题、正文、图片、图注和装饰组件放在一份图文里，保存。打开浏览器插件，点「导出当前模板 JSON」，下载 `template.xiumi.json`。
+2. **把模板、稿件和规范交给 AI。** 用 `wechat-brand-layout` 处理 Word、Markdown 或文本和配图。可以直接说「标题在图片上方，正文 16px，单图 85% 等比显示，章节之间空一行」。没写的样式沿用用户模板。
+3. **导入秀米并继续编辑。** 新建另一份空白图文，在插件里选择 AI 给出的 `article.xiumi.json`，点「导入正文与图片」。核对成稿，在秀米继续编辑，手动保存。
 
-**一份通用排版 skill + 一个浏览器插件。** 在 AI 对话中完成排版和修改，在秀米里继续编辑、审核与发布。
+如果想让两张照片分别可换，请在模板里使用两个独立的秀米图片组件。AI 可以复用、调整和重排模板中的真实部件；稿件图片随 JSON 一起交付，插件导入时上传至当前登录账号的秀米图库。模板原有的装饰图片会沿用其引用地址。
 
-```mermaid
-flowchart LR
-  A[Word 图文稿] --> C[AI 按品牌配置排版]
-  B[首次提供常用素材与参考推送] --> P[保存在本机的品牌配置]
-  P --> C
-  C --> D[预览 + 内含图片的 JSON]
-  D --> E[ll 浏览器插件]
-  E --> F[秀米中继续编辑与保存]
-```
+## 安装
 
-首次使用，AI 会询问你的账号名称、常用封面、Logo、开头、尾图及可选参考推送，建立可复用的品牌配置。以后提供新稿即可；管理多个账号时，每个账号分别保存。暂时没有素材，也可以明确选择基础样式先排。
+| 部件 | 安装位置 |
+| --- | --- |
+| `skills/wechat-brand-layout` 整个目录 | 支持本地技能与脚本执行的 AI 助手 |
+| `plugins/ll-xiumi-importer` 整个目录 | Chrome / Edge 扩展管理中的「加载已解压的扩展」 |
 
-## 一套固定、可复用的排版
+更新已有插件后，请在浏览器扩展管理页点「重新加载」。需要 Python 3.10+ 和 Skill 的 `requirements.txt` 依赖。扩展直接在浏览器运行。
 
-默认采用浅蓝页底、白色细框、蓝底标签标题、22px框内留白和14px正文。同组照片左右排列、间距8px，每张独立；保留导语、结语、引语、表格和透明底署名等组件，不附带机构尾图。更换AI工具时也应调用随包脚本执行这套规范。
+原生模板成稿使用 `xiumi-bridge/v4`，需要插件 0.7.0 或更新版本。原有 `xiumi-bridge/v3` 成稿仍可导入。想继续使用旧配置时，可以指定「沿用原来的浅蓝分区版式」。旧配置和素材保存在本机 `~/.codex/data/wechat-brand-layout/profiles/`，使用自定义 `CODEX_HOME` 时跟随该目录。
 
-首次素材建档用于替换自己的Logo、头尾图和封面，不会自动换掉整套排版。只有明确提出视觉修改时才覆盖默认。
+## 已验证
 
-## 能做什么
+使用秀米内置的文字卡片和双列图片模板，完成了实际导出、排版、导入及保存重开。导入后单独修改了标题和左图对齐方式，重开后核对了正文与右图。插件也通过了未修改成稿的保存往返核验。
 
-- **沿用自己的品牌。** 复用配色、留白、标题样式和已确认的头尾组件，封面与正文开头分开管理。
-- **直接读取图文稿。** 支持 `.docx`、Markdown、文本和可选图片包，保留原文、图片、强调与表格。
-- **在对话里打磨。** 例如“文字离框远一点”“图片缩小一点”“这两张左右排，中间留 8px”。
-- **图片随稿交付。** `article.xiumi.json` 内含图片，插件在当前秀米登录页面上传图片并写入正文。
-- **多图保持独立。** 上下排或左右留缝排列均可，每张保留独立图片资源，不把文章做成一张不可编辑的长图。
+## 开发与来源
 
-## 三步开始
-
-### 1. 安装 skill 和插件
-
-下载 [最新版本](https://github.com/zongmoseu/ll-xiumi/releases/latest) 中的完整工作流压缩包，解压后：
-
-| 部件 | 放在哪里 | 做什么 |
-| --- | --- | --- |
-| `skills/wechat-brand-layout` | AI 助手的技能目录 | 读取稿件、理解素材、排版、生成预览与 JSON |
-| `plugins/ll-xiumi-importer` | Chrome / Edge「加载已解压的扩展」 | 把 JSON 中的图片与正文导入秀米 |
-
-也可分别下载 skill 或插件安装包。具体步骤见 [安装指南](docs/getting-started.md)。需要支持本地技能与脚本执行的 AI 助手；只把 skill 文件发给无法访问文件的聊天工具，不能完成转换。
-
-### 2. 把稿件交给 AI
-
-```text
-用 wechat-brand-layout 帮我的公众号排版这篇 Word。
-第一次使用，请先收集我的常用素材，建立品牌配置。
-保留原文和配图，交付秀米导入 JSON 和预览。
-```
-
-素材可以是文件夹、ZIP 或单独图片；不需要每一类都齐全。看完预览，直接用自然语言提出修改。
-
-### 3. 交给秀米
-
-在秀米登录并新建空白图文，打开 **ll帮你喂给xiumi**，选择 AI 给你的 `article.xiumi.json`，点击 **导入正文与图片**。完成后核对标题、摘要和配图，在秀米手动保存，重新打开核验。
-
-<details>
-<summary>查看插件界面</summary>
-
-<p><img src="docs/assets/plugin.png" width="360" alt="ll帮你喂给xiumi插件界面"></p>
-
-</details>
-
-## 使用前了解
-
-- 主流程使用插件导入 JSON；不依赖秀米的 HTML 导入入口。当前账号权限和秀米版本仍会影响图片上传与导入。
-- AI 负责理解稿件与选择布局。提取脚本本身不会自动完成语义排版，用户反馈也通过 AI 对话处理。
-- 插件使用你当前的秀米登录状态，不自动登录或发布。封面、标题摘要等后台信息需按交付说明核对。
-- 品牌配置默认存放在 `~/.codex/data/wechat-brand-layout/profiles/`，设置 `CODEX_HOME` 时跟随该目录。用户素材和稿件不进入本仓库；迁移电脑时另行备份配置目录。
-- 已验证本地排版、图片打包、插件读取及模拟导入流程；同一导入核心已有用户真实导入成功反馈。不同账号、保存后重开和后续秀米版本仍需实测，不承诺所有布局完全一致。
-
-## 项目结构
-
-```text
-skills/wechat-brand-layout/    通用排版 skill、素材建档与转换脚本
-plugins/ll-xiumi-importer/     Chrome / Edge 浏览器插件
-docs/                         安装指南与界面截图
-tests/                        不含个人素材的合成测试
-scripts/package_workflow.py   生成完整工作流、skill、插件三个安装包
-```
-
-AI 侧需要 Python 3.10+ 和 skill 内 `requirements.txt` 所列依赖；插件无需 Node.js 服务或另配 API Key。开发与打包方法见 [维护说明](docs/development.md)。
-
-## 来源
-
-本项目从 [ll 技能库](https://github.com/zongmoseu/ll) 的通用排版工作流独立整理。秀米导入与核验核心基于 [Infunus/OpsLion](https://github.com/Infunus/OpsLion) 的 Xiumi Bridge；保留其 CC0 许可，见 [来源说明](plugins/ll-xiumi-importer/NOTICE.md) 和 [上游许可证](plugins/ll-xiumi-importer/UPSTREAM-LICENSE)。本项目与秀米官方无隶属关系。
+- [维护、检查与打包](docs/development.md)
+- 原生模板和导入能力基于 [Infunus/OpsLion](https://github.com/Infunus/OpsLion)，保留 CC0 许可，见 [来源说明](plugins/ll-xiumi-importer/NOTICE.md)。
+- 本项目从 [ll 技能库](https://github.com/zongmoseu/ll) 的排版工作流独立整理。

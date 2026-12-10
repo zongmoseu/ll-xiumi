@@ -1,27 +1,25 @@
 # 维护与发布
 
-本仓库同时交付通用排版skill和秀米浏览器插件。Python脚本负责提取、素材配置、渲染与打包；语义分组由AI完成。插件接收xiumi-bridge/v3，上传图片后写入正文，不自动发布。
+模板工作流读取秀米当前原生组件树。AI 用 `template_layout.py` 检查模板、按稿件编排组件，并生成 `xiumi-bridge/v4` 原生包。扩展在秀米编辑器内填充文字和图片，按顺序插入原生组件。用户手动保存。旧版 `xiumi-bridge/v3` 和 `brand_layout.py` 浅蓝分区工作流仍可使用。
 
 ## 本地检查
 
 ```sh
 python -m pip install -r skills/wechat-brand-layout/requirements.txt
 python -m unittest discover -s tests -v
-node --check plugins/ll-xiumi-importer/popup.js
-node --check plugins/ll-xiumi-importer/page-runtime.js
+for file in plugins/ll-xiumi-importer/*.js; do node --check "$file" || exit 1; done
+node --test tests/native_verify.test.js
 python scripts/package_workflow.py
 ```
 
-Node仅用于可选开发语法检查，不是使用插件所需的服务。测试临时生成图片与Word，不读取个人稿件；覆盖首次建档、品牌隔离、复制素材持久化、原文守恒、独立图片和Word编号兼容。
+测试用合成素材验证新旧渲染、模块顺序、字号、图片尺寸、图片内嵌、旧模板槽位处理和品牌隔离。真实秀米账号验收应包含导出、导入、独立编辑、手动保存及重开。秀米内部接口可能变化。
 
-`dist/`中输出完整工作流、单独skill和插件三个ZIP及SHA256校验文件。完整包保留`skills/`、`plugins/`层级；插件单包的manifest.json位于ZIP根目录。脚本采用文件白名单与扩展名过滤，不打包profile、用户素材或工作目录。
+`dist/` 输出完整工作流、单独 Skill 和插件的三个 ZIP 以及 SHA256 校验文件。完整包保留 `skills/` 与 `plugins/` 层级，插件单包的 `manifest.json` 位于 ZIP 根目录。测试图文、个人稿件、模板导出、账号数据和用户配置放在包目录之外。
 
 ## 版本
 
-`VERSION`是工作流发布版本。插件的`manifest.json`版本独立维护，在变更浏览器插件时同步弹窗和错误诊断版本。发布对应Git tag及三个安装包，README下载入口指向最新Release。
+`VERSION` 是工作流发布版本。插件的 `manifest.json` 版本独立维护，发版时同步弹窗和旧包错误诊断版本。对外发布对应 Git tag 和三个安装包。
 
-## 数据与边界
+## 数据位置
 
-品牌数据默认位于用户的`CODEX_HOME/data/wechat-brand-layout`，不位于skill目录。更新代码不能覆盖该数据；不要提交用户素材、稿件、Cookie或导入数据包。插件的浏览器本地存储键保留历史命名以兼容已有安装，界面品牌为ll。
-
-`page-runtime.js`来源与许可见插件NOTICE.md及UPSTREAM-LICENSE，修改时保留。真实秀米服务端及编辑器可能变化；本地、模拟和真实账号结果要分别记录，不将脚本测试通过当作所有账号导入成功。
+旧版配置默认存储在用户的 `CODEX_HOME/data/wechat-brand-layout`。代码更新时保留该目录。浏览器内最近一次成稿和核验记录沿用旧扩展的本地存储键。插件原生引擎和旧版导入器的来源见 NOTICE.md 与 UPSTREAM-LICENSE。

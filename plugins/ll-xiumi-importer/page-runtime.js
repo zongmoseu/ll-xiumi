@@ -6,7 +6,7 @@
  * @param {{digest:string,modules:number,paperId:string|null,pageStyle:string,timeOrigin:number}|null} receipt
  */
 export async function applyBridgeInPage(packet, action, receipt = null) {
-  const diagnostic = { pluginVersion: "0.6.0", stage: "preflight", total: 0, uploaded: 0, current: null };
+  const diagnostic = { pluginVersion: "0.7.0", stage: "preflight", total: 0, uploaded: 0, current: null };
   let ownsUpload = false;
   try {
     const fail = (message) => { throw new Error(message); };
@@ -166,7 +166,7 @@ export async function applyBridgeInPage(packet, action, receipt = null) {
     const isHosted = (src) => { try { const url = new URL(src); const host = url.hostname; return ["https:","http:"].includes(url.protocol) && (/([.]|^)xiumi[.]us$/.test(host) || /([.]|^)xiumius[.]cn$/.test(host) || /([.]|^)xiumi[.]world$/.test(host)); } catch { return false; } };
     const external = [...sources].filter((src) => !src.startsWith("data:") && !src.startsWith("#") && !isHosted(src));
     if ((embedded.length && ![imageAPI?.uploadImages,imageAPI?.uploadImageInBase64,transfer?.fetchBase64ImgsToStorage].some(fn=>typeof fn==="function")) || (external.length && typeof transfer?.fetchAnyImgsToStorage !== "function") || typeof images?.runtimeImageURI !== "function") fail("当前秀米版本不支持所需的素材上传，未更改正文");
-    if (window.__wjxUploadProgress?.running) fail("上一次导入仍在进行，请稍候再试，避免重复上传");
+    if (window.__wjxUploadProgress?.running || window.__opslionNativeBlueprintBusy_v1) fail("上一次导入仍在进行，请稍候再试，避免重复上传");
     ownsUpload=true;diagnostic.total=embedded.length+external.length;diagnostic.stage="upload";
     window.__wjxUploadProgress={running:true,completed:0,total:diagnostic.total,index:0,stage:"upload"};
     const mapping = new Map();

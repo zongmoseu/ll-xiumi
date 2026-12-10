@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
+  "minimum_chrome_version": "106",
   "name": "ll帮你喂给xiumi",
-  "version": "0.6.0",
-  "description": "导入AI排版生成的.xiumi.json，自动处理配图并写入秀米正文。无需工作台。",
+  "version": "0.7.0",
+  "description": "导出秀米原生模板 JSON，导入 AI 排好版的原生组件和配图。",
   "permissions": [
     "activeTab",
     "scripting",
