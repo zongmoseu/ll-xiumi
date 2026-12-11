@@ -21,6 +21,7 @@ TEXT_STYLES = {
     "font-size", "font-family", "line-height", "letter-spacing",
     "color", "text-align", "text-indent", "word-break",
 }
+POSE_STYLES = {"transform", "transformOrigin", "marginTop", "marginBottom"}
 MAX_BYTES = 120 * 1024 * 1024
 
 
@@ -133,7 +134,7 @@ def inspect(blueprint):
                 "parts": [
                     {k: v for k, v in {
                         "path": list(path), "type": part.get("type"),
-                        "style": part.get("style"), "text": part.get("text"),
+                        "style": part.get("style"), "pose": part.get("pose"), "text": part.get("text"),
                         "template": part.get("tplId"),
                     }.items() if v is not None}
                     for path, part in walk(root)
@@ -193,10 +194,15 @@ def format_text(cell, changes):
 def style_variant(root, entry):
     module = deepcopy(root)
     for patch in entry.get("styles", []):
-        node = mapping(at(module, patch["path"]), "styles 路径应指到原生部件的 style 对象")
-        if not patch["path"] or patch["path"][-1] != "style":
-            raise ValueError("styles 只允许修改原生 style 对象")
-        apply_styles(node, patch["values"])
+        path = patch["path"]
+        node = mapping(at(module, path), "styles 路径应指到原生 style 或 _comp.pose 对象")
+        values = mapping(patch["values"], "样式修改必须是对象")
+        if path[-2:] == ["_comp", "pose"]:
+            if not values.keys() <= POSE_STYLES:
+                raise ValueError("_comp.pose 仅支持修改变换、变换原点和缩放补偿")
+        elif path[-1:] != ["style"]:
+            raise ValueError("styles 只允许修改原生 style 对象或 _comp.pose 的定位缩放属性")
+        apply_styles(node, values)
     for patch in entry.get("textStyles", []):
         format_text(at(module, patch["path"]), patch["values"])
     return module

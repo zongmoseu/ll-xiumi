@@ -98,6 +98,29 @@ class TemplateLayoutTests(unittest.TestCase):
         packet = layout.build(layout.load_template(self.template), self.plan_path)
         self.assertEqual(packet["nativeLayout"]["sequence"][0]["edits"], {})
 
+    def test_applies_only_requested_spacing_and_native_photo_scale(self):
+        source = self.write_template["modules"][1]
+        source["_comp"].update(style={"marginTop": "8px", "marginBottom": "12px"},
+                               pose={"position": "static"})
+        self.save(self.template, self.write_template)
+        blueprint = layout.load_template(self.template)
+        self.save(self.plan_path, {"title": "本期", "sequence": [
+            {"source": 1, "keep": [self.picture]},
+            {"source": 1, "keep": [self.picture], "styles": [
+                {"path": ["_comp", "style"], "values": {"marginTop": "20px"}},
+                {"path": ["_comp", "pose"], "values": {
+                    "transform": "scale(0.9000)", "transformOrigin": "center center"}},
+            ]},
+        ]})
+        article = layout.build(blueprint, self.plan_path)["nativeLayout"]["blueprint"]
+        default, customized = article["modules"]
+        self.assertEqual(default, source)
+        self.assertEqual(article["pageStyle"], blueprint["pageStyle"])
+        self.assertEqual(customized["img1"], source["img1"])
+        self.assertEqual(customized["_comp"]["style"], {"marginTop": "20px", "marginBottom": "12px"})
+        self.assertEqual(customized["_comp"]["pose"], {
+            "position": "static", "transform": "scale(0.9000)", "transformOrigin": "center center"})
+
     def test_accepts_identity_capture_but_rejects_using_a_composed_packet_as_template(self):
         wrapper = {"schema": "xiumi-bridge/v4", "nativeLayout": {
             "blueprint": self.write_template, "sequence": [{"source": i, "edits": {}} for i in range(2)]}}
